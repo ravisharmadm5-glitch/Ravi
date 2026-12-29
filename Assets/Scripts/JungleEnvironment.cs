@@ -5,7 +5,7 @@ public static class JungleEnvironment {
  public static Material Surface(string kind,Color tint){
  string key=kind+tint.ToString();if(materials.ContainsKey(key))return materials[key];
  var m=new Material(Resources.Load<Shader>("JunglePBR"));m.color=tint;
- const int n=256;var albedo=new Texture2D(n,n,TextureFormat.RGBA32,true);var normal=new Texture2D(n,n,TextureFormat.RGBA32,true,true);var rough=new Texture2D(n,n,TextureFormat.RGBA32,true,true);
+ var realColor=Resources.Load<Texture2D>("FreeArt/"+kind+"/Color");var realNormal=Resources.Load<Texture2D>("FreeArt/"+kind+"/Normal");var realRough=Resources.Load<Texture2D>("FreeArt/"+kind+"/Roughness");if(realColor&&realNormal&&realRough){m.SetTexture("_MainTex",realColor);m.SetTexture("_NormalTex",realNormal);m.SetTexture("_RoughTex",realRough);materials[key]=m;return m;}const int n=256;var albedo=new Texture2D(n,n,TextureFormat.RGBA32,true);var normal=new Texture2D(n,n,TextureFormat.RGBA32,true,true);var rough=new Texture2D(n,n,TextureFormat.RGBA32,true,true);
  var h=new float[n,n];var a=new Color[n*n];var b=new Color[n*n];var c=new Color[n*n];
  for(int y=0;y<n;y++)for(int x=0;x<n;x++){float u=x/(float)n,v=y/(float)n;float noise=Mathf.PerlinNoise(u*12,v*12),fine=Mathf.PerlinNoise(u*70,v*70);float pattern=noise*.65f+fine*.35f;
  if(kind=="wood")pattern=.5f+.3f*Mathf.Sin(u*95+noise*5)+fine*.15f;
