@@ -1,0 +1,42 @@
+name: Download jungle assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/free-art.yml'
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Poly Haven FBX assets
+        run: |
+          python - <<'PY'
+          import urllib.request,json,pathlib,hashlib
+          root=pathlib.Path('Assets/Resources/ExternalArt')
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'JungleFrogs3D/1.0 (https://github.com/ravisharmadm5-glitch/Ravi)'}),timeout=120).read()
+          for slug in ['calathea_orbifolia_01','pachira_aquatica_01']:
+              data=json.loads(get('https://api.polyhaven.com/files/'+slug))
+              record=data['fbx']['2k']['fbx']
+              folder=root/slug
+              for name,info in {slug+'.fbx':record,**record.get('include',{})}.items():
+                  path=folder/name
+                  if not path.resolve().is_relative_to(folder.resolve()): raise ValueError(name)
+                  blob=get(info['url'])
+                  if info.get('md5') and hashlib.md5(blob).hexdigest()!=info['md5']: raise ValueError('Checksum '+name)
+                  if len(blob)>95*1024*1024: raise ValueError('GitHub file size '+name)
+                  path.parent.mkdir(parents=True,exist_ok=True)
+                  path.write_bytes(blob)
+                  print(path,len(blob))
+          root.joinpath('CREDITS.txt').write_text('CC0 assets from Poly Haven https://polyhaven.com; support https://polyhaven.com/support-us')
+          PY
+      - name: Commit downloaded assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/Resources/ExternalArt
+          git diff --cached --quiet || git commit -m "Import CC0 jungle models"
+          git push
