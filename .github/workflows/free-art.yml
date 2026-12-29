@@ -18,7 +18,8 @@ jobs:
           root=pathlib.Path('Assets/Resources/ExternalArt')
           def get(url):
               return urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'JungleFrogs3D/1.0 (https://github.com/ravisharmadm5-glitch/Ravi)'}),timeout=120).read()
-          for slug in ['calathea_orbifolia_01','pachira_aquatica_01']:
+          for slug in ['calathea_orbifolia_01','pachira_aquatica_01','rock_moss_set_01','single_root','tree_stump_02','fern_02']:
+              if (root/slug/(slug+'.fbx')).exists(): continue
               data=json.loads(get('https://api.polyhaven.com/files/'+slug))
               record=data['fbx']['2k']['fbx']
               folder=root/slug
@@ -31,6 +32,9 @@ jobs:
                   path.parent.mkdir(parents=True,exist_ok=True)
                   path.write_bytes(blob)
                   print(path,len(blob))
+          hdri=json.loads(get('https://api.polyhaven.com/files/mossy_forest'))
+          record=hdri['hdri']['2k']['hdr']
+          root.joinpath('mossy_forest.hdr').write_bytes(get(record['url']))
           root.joinpath('CREDITS.txt').write_text('CC0 assets from Poly Haven https://polyhaven.com; support https://polyhaven.com/support-us')
           PY
       - name: Commit downloaded assets
