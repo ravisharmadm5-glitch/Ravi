@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 public static class CloudSceneSetup {
  public static void Prepare(){
+ FreeArtImport.Prepare();
  const string path="Assets/JungleScene.unity";
  var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
  new GameObject("Jungle Game").AddComponent<JungleGame>();
